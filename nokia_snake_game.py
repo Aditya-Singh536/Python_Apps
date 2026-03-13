@@ -11,7 +11,6 @@ BODY_PARTS = 3
 SNAKE_COLOR = "brown"
 FOOD_COLOR = "red"
 BACKGROUND_COLOUR = "green"
-SPEED = 30
 
 
 # Main Game

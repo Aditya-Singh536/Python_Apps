@@ -8,17 +8,27 @@ def calculator():
     num1 = input("\nEnter the first number (Is the divisor if selected D):")
     num2 = input("Enter the second number (Is the dividend if selected D):")
 
-    if num1.isnumeric() and num2.isnumeric():
+    try:
         num1 = float(num1)
         num2 = float(num2)
+    except ValueError:
+        print("Invalid input. Please enter numbers.")
+        return
 
-    divide = lambda: print(f"\nThe Quotient is:{num2/num1}\n")
+    def divide():
+        if num1 == 0:
+            print("\nError: Division by zero is not allowed.\n")
+        else:
+            print(f"\nThe Quotient is:{num2/num1}\n")
 
-    multiply = lambda: print(f"\nThe Product is:{num1*num2}\n")
+    def multiply():
+        print(f"\nThe Product is:{num1*num2}\n")
 
-    add = lambda: print(f"\nThe Sum is:{num1+num2}\n")
+    def add():
+        print(f"\nThe Sum is:{num1+num2}\n")
 
-    subtract = lambda: print(f"\nThe Difference is:{num1-num2}\n")
+    def subtract():
+        print(f"\nThe Difference is:{num1-num2}\n")
 
     if ask == "d" or ask == "divide":
         divide()

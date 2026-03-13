@@ -1,5 +1,9 @@
 import fileinput
 import sys
+import os
+
+# Set the working directory to the script's directory
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
 def contents(file_name):
@@ -55,6 +59,7 @@ if ask == "y":
             contents(file_d)
         deletion()
         print()
-        contents("items.todo_list.txt")
+        with open("items.todo_list.txt", "r") as file_r:
+            contents(file_r)
     except Exception:
         print("Add todo's to delete them.")
