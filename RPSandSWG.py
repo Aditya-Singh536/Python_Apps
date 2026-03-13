@@ -135,7 +135,7 @@ You will get 1 point for each win and lose 1 point if you lose and get no point 
         ask_user4 = input('Do you want to continue playing? (Yes/No):')
         if ask_user4.lower() == 'yes':
             print('\n|You are the pro who doen\'t want to show your levels.|')
-            rps()
+            swg()
         elif ask_user4.lower() == 'no':
             print('\n|You are the person who will become the greatest noob of the world.|')
         else:

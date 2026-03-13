@@ -1,5 +1,5 @@
 import customtkinter as ctk
-import time
+import tkinter.messagebox as tkmb
 import random
 
 ctk.set_appearance_mode("dark")
@@ -17,17 +17,22 @@ txt_box_grid = ctk.CTkFrame(root,fg_color="#555555")
 txt_box_grid.pack(pady=20)
 
 def submit():
-    app = ctk.CTk()
-    app.geometry("245x195")
+    # Show a message box while waiting (simulating processing)
+    tkmb.showinfo("Processing", "Submitting details... Please wait.")
+    
+    app = ctk.CTkToplevel(root)
+    app.geometry("300x200")
     app.configure(fg_color="#555555")
+    app.title("Result")
+    
     pass_fail = ("Pass","Fail")
     pass_fail2 = random.choice(pass_fail)
-    txt = ctk.CTkLabel(app, text="All details are submited, you are:")
-    txt.pack()
-    time.sleep(5)
-    txt2 = ctk.CTkLabel(app, text=pass_fail2,font=("Arial", 40))
-    txt2.pack(pady=40)
-    app.mainloop()
+    
+    txt = ctk.CTkLabel(app, text="All details are submitted, you are:")
+    txt.pack(pady=10)
+    
+    txt2 = ctk.CTkLabel(app, text=pass_fail2, font=("Arial", 40))
+    txt2.pack(pady=20)
 
 # Create a 3x3 grid of Entry widgets
 entry = ctk.CTkEntry(txt_box_grid,placeholder_text="Enter your Full Name",height=30,width=150)

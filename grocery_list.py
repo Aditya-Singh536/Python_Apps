@@ -8,9 +8,9 @@ else:
 for i in range(0,ask_user):
     ask_user_values = input('Enter the items to store:')
     items.append(ask_user_values)
-if not items:
-    print(f"\nThere are items in the list:{bool(items)}\n")
-    print(items)
+if items:
+    print(f"\nThere are {len(items)} items in the list:")
+    for index, item in enumerate(items, start=1):
+        print(f"{index}. {item}")
 else:
-    print(f"\nThere are items in the list:{bool(items)}\n")
-    print(items)
+    print("\nThe list is empty.")
