@@ -1,35 +1,19 @@
-principle = input("Enter the principle:")
-while str(principle).isdecimal():
-    principle = float(principle)
-    while principle <= 0:
-        principle = float(input("Enter the principle:"))
-    else:
-        principle = float(principle)
-        break
-else:
-    raise Exception("**Invalid Input**")
+def get_positive_float(prompt):
+    while True:
+        val = input(prompt)
+        try:
+            val = float(val)
+            if val > 0:
+                return val
+            else:
+                print("Please enter a value greater than 0.")
+        except ValueError:
+            print("Invalid input. Please enter a number.")
 
-rate = input("Enter the rate of interest:")
-while str(rate).isdecimal():
-    rate = float(rate)
-    while rate <= 0:
-        rate = float(input("Enter the rate of interest:"))
-    else:
-        rate = float(rate)
-        break
-else:
-    raise Exception("**Invalid Input**")
 
-time = input("Enter the time of interest in years:")
-while str(time).isdecimal():
-    time = float(time)
-    while time <= 0:
-        time = float(input("Enter the time of interest in years:"))
-    else:
-        time = float(time)
-        break
-else:
-    raise Exception("**Invalid Input**")
+principle = get_positive_float("Enter the principle:")
+rate = get_positive_float("Enter the rate of interest:")
+time = get_positive_float("Enter the time of interest in years:")
 
 
 result = principle * (1 + rate / 100) ** time

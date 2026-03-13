@@ -5,11 +5,9 @@ def secretcode():
     print(f"Your secret code is: {reversedstring}")
 
 
-secretcode()
-
-ask = input("Do you want to continue? (y/N): ")
-
-if ask == "y":
+while True:
     secretcode()
-else:
-    print("Exiting...")
+    ask = input("Do you want to continue? (y/N): ").lower()
+    if ask != "y":
+        print("Exiting...")
+        break
