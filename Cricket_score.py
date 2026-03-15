@@ -19,101 +19,129 @@ class CricketScoreboard(ctk.CTk):
         self.balls_bowled = 0  # Track balls to calculate overs accurately
         self.max_wickets = 10  # Standard for cricket
         self.overs_per_game = None  # Can be set for a full match limit if needed
+        self.history = []  # Stack to store state for undo
 
         self._create_widgets()
         self._update_display()  # Initial display update
 
+    def _save_state(self):
+        """Saves current state to history."""
+        self.history.append(
+            {
+                "runs": self.runs,
+                "wickets": self.wickets,
+                "balls_bowled": self.balls_bowled,
+            }
+        )
+        if len(self.history) > 20:  # Limit history size
+            self.history.pop(0)
+
     def _create_widgets(self):
         # --- Score Display Frame ---
         score_display_frame = ctk.CTkFrame(
-            self, fg_color="transparent"
-        )  # Transparent for main window background
+            self, fg_color="#1a1a1a", corner_radius=15, border_width=2, border_color="#333333"
+        )
         score_display_frame.pack(pady=20, padx=20, fill="x")
 
         # Runs/Wickets Label (e.g., "123/4")
         self.label_score = ctk.CTkLabel(
             score_display_frame,
             text="0/0",
-            font=("Arial", 70, "bold"),
-            text_color="white",
+            font=("Helvetica", 80, "bold"),
+            text_color="#2ecc71",
         )
-        self.label_score.pack(side="left", padx=(0, 20), expand=True)
+        self.label_score.pack(pady=(20, 0))
 
         # Overs Label (e.g., "Overs: 12.3")
         self.label_overs = ctk.CTkLabel(
             score_display_frame,
             text="Overs: 0.0",
-            font=("Arial", 40),
-            text_color="white",
+            font=("Helvetica", 32),
+            text_color="#bdc3c7",
         )
-        self.label_overs.pack(side="right", padx=(20, 0), expand=True)
+        self.label_overs.pack(pady=(0, 20))
 
-        # --- Buttons Frame ---
-        buttons_frame = ctk.CTkFrame(self, fg_color="black")
-        buttons_frame.pack(pady=10, padx=20)
+        # --- Scoring Buttons Section ---
+        scoring_label = ctk.CTkLabel(self, text="Runs", font=("Helvetica", 20, "bold"))
+        scoring_label.pack(pady=(10, 5))
+
+        scoring_frame = ctk.CTkFrame(self, fg_color="transparent")
+        scoring_frame.pack(pady=5, padx=20)
 
         # Run Buttons
-        runs = [1, 2, 3, 4, 5, 6]
-        row = 0
-        col = 0
-        for r in runs:
+        runs = [0, 1, 2, 3, 4, 6]
+        for i, r in enumerate(runs):
+            btn_text = "Dot" if r == 0 else f"+{r}"
+            btn_cmd = self._add_dot_ball if r == 0 else lambda val=r: self._add_runs(val)
+            btn_color = "#34495e" if r == 0 else "#2980b9"
+            if r == 4 or r == 6: btn_color = "#e67e22"
+
             button = ctk.CTkButton(
-                buttons_frame,
-                text=f"+{r}",
-                font=("Arial", 30),
-                command=lambda run=r: self._add_runs(run),
-                width=100,
-                height=70,
-                corner_radius=10,
+                scoring_frame,
+                text=btn_text,
+                font=("Helvetica", 24, "bold"),
+                command=btn_cmd,
+                width=80,
+                height=60,
+                fg_color=btn_color,
+                hover_color="#34495e",
             )
-            button.grid(row=row, column=col, padx=10, pady=10)
-            col += 1
-            if col > 2:  # 3 buttons per row
-                col = 0
-                row += 1
+            button.grid(row=i//3, column=i%3, padx=10, pady=10)
 
-        # Wicket Button
-        self.button_wicket = ctk.CTkButton(
-            buttons_frame,
-            text="Wicket",
-            font=("Arial", 30),
-            command=self._add_wicket,
-            width=200,
-            height=70,
-            fg_color="darkred",
-            hover_color="red",
+        # --- Extras Section ---
+        extras_label = ctk.CTkLabel(self, text="Extras", font=("Helvetica", 20, "bold"))
+        extras_label.pack(pady=(20, 5))
+
+        extras_frame = ctk.CTkFrame(self, fg_color="transparent")
+        extras_frame.pack(pady=5, padx=20)
+
+        extra_btns = [
+            ("Wide", self._add_wide),
+            ("No Ball", self._add_no_ball),
+            ("Wicket", self._add_wicket)
+        ]
+
+        for i, (text, cmd) in enumerate(extra_btns):
+            btn_color = "#f39c12" if "Ball" in text or "Wide" in text else "#c0392b"
+            button = ctk.CTkButton(
+                extras_frame,
+                text=text,
+                font=("Helvetica", 20, "bold"),
+                command=cmd,
+                width=130,
+                height=60,
+                fg_color=btn_color,
+                hover_color="#e74c3c" if "Wicket" in text else "#d35400"
+            )
+            button.grid(row=0, column=i, padx=10, pady=10)
+
+        # --- Controls Section ---
+        controls_frame = ctk.CTkFrame(self, fg_color="transparent")
+        controls_frame.pack(pady=30, padx=20, fill="x")
+
+        self.button_undo = ctk.CTkButton(
+            controls_frame,
+            text="Undo",
+            font=("Helvetica", 20),
+            command=self._undo_last_action,
+            width=150,
+            height=50,
+            fg_color="#7f8c8d",
+            hover_color="#95a5a6"
         )
-        self.button_wicket.grid(row=row, column=0, columnspan=2, padx=10, pady=10)
+        self.button_undo.pack(side="left", expand=True, padx=10)
 
-        # Extra/Wide/No Ball/Leg Bye (Optional, for more detailed scorekeeping)
-        # You can uncomment and add logic for these if desired
-        # self.button_extra = ctk.CTkButton(buttons_frame, text="Extra", font=("Arial", 30),
-        #                                   command=self._add_extra,
-        #                                   width=100, height=70)
-        # self.button_extra.grid(row=row, column=2, padx=10, pady=10)
-
-        # --- Control Buttons Frame ---
-        control_frame = ctk.CTkFrame(self, fg_color="black")
-        control_frame.pack(pady=20, padx=20, fill="x")
-
-        # Reset Button
         self.button_reset = ctk.CTkButton(
-            control_frame,
-            text="Reset Score",
-            font=("Arial", 25),
+            controls_frame,
+            text="Reset",
+            font=("Helvetica", 20),
             command=self._reset_score,
-            width=180,
-            height=60,
-            fg_color="gray",
-            hover_color="darkgray",
+            width=150,
+            height=50,
+            fg_color="#34495e",
+            hover_color="#2c3e50"
         )
-        self.button_reset.pack(side="left", expand=True, padx=10)
-
-        # Undo Last Action (More complex, but good for real scoreboards)
-        # self.button_undo = ctk.CTkButton(control_frame, text="Undo", font=("Arial", 25),
-        #                                  command=self._undo_last_action,
-        #                                  width=180, height=60, fg_color="orange", hover_color="darkorange")
-        # self.button_undo.pack(side="right", expand=True, padx=10)
+        self.button_reset.pack(side="right", expand=True, padx=10)
 
     def _update_display(self):
         """Updates the labels with current runs, wickets, and overs."""
@@ -147,6 +175,7 @@ class CricketScoreboard(ctk.CTk):
     def _add_runs(self, run_value):
         """Adds runs to the score and updates overs."""
         if self.wickets < self.max_wickets:
+            self._save_state()
             self.runs += run_value
             self.balls_bowled += 1
             self._update_display()
@@ -157,9 +186,37 @@ class CricketScoreboard(ctk.CTk):
         else:
             self._show_all_out_message()
 
+    def _add_dot_ball(self):
+        """Increments ball count without adding runs."""
+        if self.wickets < self.max_wickets:
+            self._save_state()
+            self.balls_bowled += 1
+            self._update_display()
+        else:
+            self._show_all_out_message()
+
+    def _add_wide(self):
+        """Adds 1 run for wide, doesn't increment ball count."""
+        if self.wickets < self.max_wickets:
+            self._save_state()
+            self.runs += 1
+            self._update_display()
+        else:
+            self._show_all_out_message()
+
+    def _add_no_ball(self):
+        """Adds 1 run for no ball, doesn't increment ball count."""
+        if self.wickets < self.max_wickets:
+            self._save_state()
+            self.runs += 1
+            self._update_display()
+        else:
+            self._show_all_out_message()
+
     def _add_wicket(self):
         """Adds a wicket to the score."""
         if self.wickets < self.max_wickets:
+            self._save_state()
             self.wickets += 1
             self.balls_bowled += 1  # A wicket also counts as a ball
             self._update_display()
@@ -168,15 +225,29 @@ class CricketScoreboard(ctk.CTk):
         else:
             self._show_all_out_message()
 
+    def _undo_last_action(self):
+        """Reverts to the previous state."""
+        if self.history:
+            state = self.history.pop()
+            self.runs = state["runs"]
+            self.wickets = state["wickets"]
+            self.balls_bowled = state["balls_bowled"]
+            self._update_display()
+            self._toggle_buttons(True)
+        else:
+            tkmb.showinfo("Undo", "No actions to undo.")
+
     def _reset_score(self):
         """Resets all score variables to zero."""
         confirm = tkmb.askyesno(
             "Reset Score", "Are you sure you want to reset the score?"
         )
         if confirm:
+            self._save_state()
             self.runs = 0
             self.wickets = 0
             self.balls_bowled = 0
+            # Keep history so reset can be undone
             self._update_display()
             self._toggle_buttons(True)  # Re-enable buttons after reset
 
