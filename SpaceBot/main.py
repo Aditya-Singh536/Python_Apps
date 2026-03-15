@@ -1,15 +1,26 @@
 import pygame
 import random
 
+# Initialize all pygame modules
 pygame.init()
-pygame.font.init()
-pygame.mixer.init()
+
+# Fallback font in case pygame.font fails to initialize
+font = None
+try:
+    if hasattr(pygame, 'font') and pygame.font.get_init():
+        font = pygame.font.SysFont("Comic Sans MS", 20)
+except (ImportError, NotImplementedError, AttributeError):
+    font = None
 
 
 def play_music():
-    music = "SpaceBot/bg_music.mp3"
-    pygame.mixer.music.load(music)
-    pygame.mixer.music.play(-1)
+    try:
+        if hasattr(pygame, 'mixer') and pygame.mixer.get_init():
+            music = "SpaceBot/bg_music.mp3"
+            pygame.mixer.music.load(music)
+            pygame.mixer.music.play(-1)
+    except (ImportError, NotImplementedError, AttributeError) as e:
+        print(f"Music module not available or error playing music: {e}")
 
 
 WIDTH = 900
@@ -23,7 +34,6 @@ green = (0, 255, 0)
 yellow = (255, 255, 0)
 cyan = (0, 255, 255)  # New color for the robotic bird
 silver = (192, 192, 192)  # New color for the robotic bird
-font = pygame.font.SysFont("Comic Sans MS", 20)
 
 win = pygame.display.set_mode([WIDTH, HEIGHT])
 timer = pygame.time.Clock()
@@ -175,14 +185,15 @@ while running:
     if score > high_score:
         high_score = score
 
-    if game_over:
-        game_over_text = font.render("Press Space to Restart!!", True, white)
-        win.blit(game_over_text, (325, 225))
+    if font:
+        if game_over:
+            game_over_text = font.render("Press Space to Restart!!", True, white)
+            win.blit(game_over_text, (325, 225))
 
-    score_text = font.render(f"Score:{score}", True, white)
-    win.blit(score_text, (10, 450))
-    highscore_text = font.render(f"High Score:{high_score}", True, white)
-    win.blit(highscore_text, (10, 470))
+        score_text = font.render(f"Score:{score}", True, white)
+        win.blit(score_text, (10, 450))
+        highscore_text = font.render(f"High Score:{high_score}", True, white)
+        win.blit(highscore_text, (10, 470))
 
     pygame.display.flip()
 
